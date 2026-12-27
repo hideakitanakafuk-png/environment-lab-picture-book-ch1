@@ -1,0 +1,541 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>環境ラボ 絵本 第1章</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Kiwi+Maru:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#fdf6e9; --paper2:#f7ecd4; --ink:#2c3a4a; --sub:#6b7a89;
+    --leaf:#4e9a6a; --leaf-d:#35704c; --sky:#7fc4d8; --sky-d:#3d8aa8;
+    --coral:#f0856b; --sun:#f6c453; --card:#fffdf6; --line:#e8dcc0;
+    --deep:#fff3d9; --shadow:rgba(90,70,30,.18);
+    --stage-bg:#e9f2ec;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --paper:#1d2b33; --paper2:#16222a; --ink:#eef3ee; --sub:#a7b8b4;
+      --leaf:#6fbf8d; --leaf-d:#9ad9b2; --sky:#5fa8c4; --sky-d:#9fd3e6;
+      --coral:#f59a80; --sun:#f6c453; --card:#24363f; --line:#38505a;
+      --deep:#2a3f47; --shadow:rgba(0,0,0,.45); --stage-bg:#101c22;
+    }
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    margin:0; background:var(--stage-bg); color:var(--ink);
+    font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+    overflow:hidden;
+  }
+  button{font-family:inherit; cursor:pointer; min-height:2.25rem}
+  .wrap{height:100dvh; display:flex; flex-direction:column; align-items:center; padding:10px 12px calc(10px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
+  /* top bar */
+  .topbar{width:100%; max-width:600px; display:flex; align-items:center; justify-content:space-between; gap:8px; padding:2px 2px 8px}
+  .brand{font-weight:900; font-size:15px; letter-spacing:.04em; display:flex; align-items:center; gap:7px}
+  .brand .dot{width:22px;height:22px;border-radius:50%;background:var(--leaf);display:grid;place-items:center;color:#fff;font-size:12px}
+  .chapters-btn{
+    border:2px solid var(--line); background:var(--card); color:var(--ink);
+    border-radius:999px; padding:6px 16px; font-weight:700; font-size:14px;
+  }
+  .chapters-btn:active{transform:scale(.97)}
+  /* book */
+  .book{
+    position:relative; width:100%; max-width:600px; flex:1; min-height:0;
+    perspective:1600px;
+  }
+  .page{
+    position:absolute; inset:0; background:linear-gradient(160deg,var(--paper),var(--paper2));
+    border-radius:18px 26px 26px 18px; box-shadow:0 14px 34px var(--shadow), inset 6px 0 14px rgba(120,90,40,.10);
+    display:flex; flex-direction:column; overflow:hidden;
+    transform-origin:left center; backface-visibility:hidden;
+  }
+  .page::before{content:""; position:absolute; left:0; top:0; bottom:0; width:10px;
+    background:linear-gradient(90deg, rgba(120,90,40,.20), transparent); z-index:3; pointer-events:none}
+  .page.turn-next{animation:turnNext .42s ease both}
+  .page.turn-prev{animation:turnPrev .42s ease both}
+  @keyframes turnNext{from{transform:rotateY(38deg); opacity:.25} to{transform:rotateY(0); opacity:1}}
+  @keyframes turnPrev{from{transform:rotateY(-30deg); opacity:.25} to{transform:rotateY(0); opacity:1}}
+  @media (prefers-reduced-motion: reduce){
+    .page.turn-next,.page.turn-prev{animation:none}
+    .deep-panel,.deep-btn .plus{transition:none}
+  }
+  .art{flex:1; min-height:0; padding:14px 16px 0; display:flex}
+  .art svg{width:100%; height:100%}
+  .textblock{flex:none; padding:6px 24px 18px}
+  .kicker{font-size:12.5px; font-weight:700; color:var(--leaf-d); letter-spacing:.14em; margin:0 0 4px}
+  h1.page-title{font-size:clamp(21px,5.6vw,27px); line-height:1.55; margin:0 0 8px; font-weight:900}
+  .body-text{font-family:"Kiwi Maru",serif; font-size:clamp(16px,4.4vw,18.5px); line-height:2.05; margin:0}
+  ruby{ruby-align:center}
+  rt{font-size:.5em; font-weight:700; color:var(--leaf-d); letter-spacing:.02em;
+    font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif}
+  .deep rt{color:var(--sky-d)}
+  .deep{
+    margin-top:14px; background:var(--deep); border:1.5px dashed var(--line);
+    border-radius:14px; overflow:hidden;
+  }
+  .deep-btn{
+    width:100%; display:flex; align-items:center; justify-content:space-between; gap:10px;
+    background:none; border:none; color:var(--sky-d); text-align:left;
+    font-weight:900; font-size:14.5px; letter-spacing:.05em; padding:9px 10px 9px 14px; min-height:46px;
+  }
+  .deep-btn .hint{font-size:11.5px; font-weight:700; color:var(--sub); letter-spacing:0; margin-left:9px; white-space:nowrap}
+  .deep-btn .plus{
+    flex:none; width:27px; height:27px; border-radius:50%; background:var(--sky); color:#fff;
+    display:grid; place-items:center; font-size:17px; font-weight:900; line-height:1;
+    transition:transform .3s ease;
+  }
+  .deep.open .deep-btn .plus{transform:rotate(45deg)}
+  .deep-btn:active{background:rgba(127,196,216,.16)}
+  .deep-btn:focus-visible{outline:3px solid var(--sky); outline-offset:-3px}
+  .deep-panel{display:grid; grid-template-rows:0fr; transition:grid-template-rows .38s ease}
+  .deep.open .deep-panel{grid-template-rows:1fr}
+  .deep-panel>div{overflow:hidden; min-height:0}
+  .deep p{margin:0; padding:1px 14px 13px; font-size:13.5px; line-height:1.95; color:var(--sub)}
+  /* cover */
+  .cover .textblock{text-align:center; padding-bottom:26px}
+  .cover .kicker{font-size:14px}
+  .cover h1.page-title{font-size:clamp(28px,8vw,40px); line-height:1.55}
+  .cover .body-text{color:var(--sub); font-size:15.5px}
+  .tap-hint{display:inline-block; margin-top:14px; background:var(--leaf); color:#fff;
+    font-weight:700; font-size:14px; padding:9px 20px; border-radius:999px}
+  /* ending */
+  .ending .textblock{text-align:center}
+  .ending .body-text{font-size:clamp(17px,4.8vw,20px)}
+  .next-ch{margin-top:16px; background:var(--card); border:2px solid var(--line); border-radius:16px; padding:12px 16px}
+  .next-ch .lbl{font-size:12px; letter-spacing:.14em; color:var(--sub); font-weight:700}
+  .next-ch .ttl{font-size:18px; font-weight:900; margin-top:2px}
+  .next-ch .soon{font-size:12.5px; color:var(--coral); font-weight:700}
+  /* controls */
+  .controls{width:100%; max-width:600px; display:flex; align-items:center; justify-content:space-between; gap:10px; padding-top:10px}
+  .nav-btn{
+    border:none; background:var(--card); color:var(--ink); font-weight:900; font-size:14.5px;
+    border-radius:999px; padding:10px 14px; box-shadow:0 4px 12px var(--shadow);
+    display:flex; align-items:center; gap:4px; min-width:92px; justify-content:center; white-space:nowrap;
+  }
+  .nav-btn:disabled{opacity:.35; box-shadow:none; cursor:default}
+  .nav-btn:not(:disabled):active{transform:scale(.96)}
+  .nav-btn.next{background:var(--leaf); color:#fff}
+  .pager{display:flex; flex-direction:column; align-items:center; gap:3px; min-width:0}
+  .page-num{font-size:13px; font-weight:700; color:var(--sub); font-variant-numeric:tabular-nums}
+  .dots{display:flex; gap:0}
+  .dots button{width:13px; height:18px; min-height:18px; border:none; background:none; padding:0; display:grid; place-items:center}
+  .dots i{width:7px; height:7px; border-radius:50%; background:var(--line); display:block}
+  .dots button.on i{background:var(--leaf); width:9px; height:9px}
+  /* chapter sheet */
+  .sheet-back{position:fixed; inset:0; background:rgba(20,30,35,.45); z-index:20; display:none}
+  .sheet-back.open{display:block}
+  .sheet{
+    position:absolute; left:50%; transform:translateX(-50%); bottom:0; width:min(600px,100%);
+    background:var(--paper); border-radius:22px 22px 0 0; padding:18px 20px calc(20px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    max-height:82dvh; overflow:auto;
+  }
+  .sheet h2{margin:0 0 4px; font-size:19px; font-weight:900}
+  .sheet .note{margin:0 0 14px; font-size:13px; color:var(--sub); line-height:1.7}
+  .ch-row{display:flex; align-items:center; gap:12px; width:100%; text-align:left;
+    border:2px solid var(--line); background:var(--card); color:var(--ink);
+    border-radius:14px; padding:12px 14px; margin-bottom:8px; font-size:15px}
+  .ch-row .no{font-weight:900; color:var(--leaf-d); white-space:nowrap}
+  .ch-row .name{flex:1; font-weight:700}
+  .ch-row .st{font-size:12px; font-weight:700; color:var(--sub); white-space:nowrap}
+  .ch-row.current{border-color:var(--leaf)}
+  .ch-row.current .st{color:var(--leaf-d)}
+  .ch-row:disabled{opacity:.55; cursor:default}
+  .sheet-close{width:100%; border:none; background:var(--leaf); color:#fff; font-weight:900;
+    font-size:15px; border-radius:999px; padding:12px; margin-top:6px}
+  @media (min-width:760px){
+    .wrap{padding-top:22px}
+    .textblock{padding:8px 34px 24px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand"><span class="dot" aria-hidden="true">🌱</span>環境ラボ 絵本</div>
+    <button class="chapters-btn" id="openChapters" type="button">章の一覧</button>
+  </div>
+
+  <div class="book" id="book" aria-live="polite"></div>
+
+  <div class="controls">
+    <button class="nav-btn" id="prevBtn" type="button">← まえへ</button>
+    <div class="pager">
+      <div class="dots" id="dots" role="tablist" aria-label="ページ"></div>
+      <div class="page-num" id="pageNum"></div>
+    </div>
+    <button class="nav-btn next" id="nextBtn" type="button">つぎへ →</button>
+  </div>
+</div>
+
+<div class="sheet-back" id="sheetBack" role="dialog" aria-modal="true" aria-label="章の一覧">
+  <div class="sheet">
+    <h2>章の一覧</h2>
+    <p class="note">いま読めるのは第1章です。第2章から第10章は、これから少しずつ増えていきます。</p>
+    <div id="chList"></div>
+    <button class="sheet-close" id="closeChapters" type="button">とじる</button>
+  </div>
+</div>
+
+<script>
+/* ---------- illustrations (hand-drawn SVG scenes, no real people) ---------- */
+function person(x,y,s,shirt,skin,hair){
+  return '<g transform="translate('+x+','+y+') scale('+s+')">'
+    +'<rect x="-16" y="6" width="32" height="46" rx="14" fill="'+shirt+'"/>'
+    +'<circle cx="0" cy="-8" r="15" fill="'+skin+'"/>'
+    +'<path d="M-15 -7 a15 15 0 0 1 30 0 q-7 -5 -15 -5 q-8 0 -15 5 z" fill="'+hair+'"/>'
+    +'<circle cx="-5" cy="-3" r="1.8" fill="#2c3a4a"/><circle cx="5" cy="-3" r="1.8" fill="#2c3a4a"/>'
+    +'<path d="M-4 3.5 q4 3.5 8 0" stroke="#2c3a4a" stroke-width="2" fill="none" stroke-linecap="round"/></g>';
+}
+function tree(x,y,s,c){
+  return '<g transform="translate('+x+','+y+') scale('+s+')">'
+    +'<rect x="-4" y="0" width="8" height="34" rx="3" fill="#8a6248"/>'
+    +'<circle cx="0" cy="-22" r="26" fill="'+c+'"/><circle cx="-20" cy="-6" r="17" fill="'+c+'" opacity=".8"/>'
+    +'<circle cx="20" cy="-6" r="17" fill="'+c+'" opacity=".8"/></g>';
+}
+function cloud(x,y,s,o){
+  return '<g transform="translate('+x+','+y+') scale('+s+')" fill="#ffffff" opacity="'+(o||.9)+'">'
+    +'<ellipse cx="0" cy="0" rx="34" ry="16"/><ellipse cx="-22" cy="5" rx="22" ry="12"/><ellipse cx="22" cy="5" rx="24" ry="13"/></g>';
+}
+function bubble(x,y,w,text,fill){
+  return '<g><rect x="'+x+'" y="'+y+'" width="'+w+'" height="44" rx="16" fill="'+fill+'"/>'
+    +'<path d="M'+(x+18)+' '+(y+42)+' l-4 14 l18 -12 z" fill="'+fill+'"/>'
+    +'<text x="'+(x+w/2)+'" y="'+(y+29)+'" text-anchor="middle" font-size="21" font-weight="900" fill="#2c3a4a" font-family="Zen Maru Gothic,sans-serif">'+text+'</text></g>';
+}
+var SKY='<rect width="400" height="300" rx="18" fill="#cdeef7"/>';
+var SKY2='<rect width="400" height="300" rx="18" fill="#fdeeda"/>';
+
+var ART = {
+cover:
+ '<svg viewBox="0 0 400 300" role="img" aria-label="川と丘と太陽の絵">'+SKY
+ +'<circle cx="332" cy="56" r="30" fill="#f6c453"/><circle cx="332" cy="56" r="42" fill="#f6c453" opacity=".25"/>'
+ +cloud(80,52,1)+cloud(210,36,.7,.7)
+ +'<path d="M0 190 Q110 130 220 175 T400 160 V300 H0 Z" fill="#8fd0a0"/>'
+ +'<path d="M0 230 Q140 185 260 220 T400 215 V300 H0 Z" fill="#5cb377"/>'
+ +'<path d="M150 300 Q185 245 165 215 Q150 192 185 178" stroke="#7fc4d8" stroke-width="26" fill="none" stroke-linecap="round"/>'
+ +'<path d="M150 300 Q185 245 165 215 Q150 192 185 178" stroke="#bfe6f2" stroke-width="9" fill="none" stroke-linecap="round" stroke-dasharray="2 16"/>'
+ +tree(52,196,1.05,"#4e9a6a")+tree(330,205,.9,"#3d8a5c")+tree(282,182,.65,"#6fbf8d")
+ +'<g transform="translate(96,252)"><ellipse cx="0" cy="0" rx="17" ry="21" fill="#33414f"/><ellipse cx="0" cy="5" rx="10.5" ry="14" fill="#fff"/>'
+ +'<circle cx="-5" cy="-13" r="2.2" fill="#fff"/><circle cx="5" cy="-13" r="2.2" fill="#fff"/>'
+ +'<path d="M-4 -8 l4 4 l4 -4 z" fill="#f6a83c"/><ellipse cx="-9" cy="21" rx="7" ry="3.5" fill="#f6a83c"/><ellipse cx="9" cy="21" rx="7" ry="3.5" fill="#f6a83c"/></g>'
+ +'<g fill="#f0856b"><circle cx="238" cy="252" r="5"/><circle cx="262" cy="266" r="4"/><circle cx="70" cy="272" r="4.5"/></g>'
+ +'<g fill="#fff"><circle cx="250" cy="240" r="4"/><circle cx="120" cy="262" r="4"/></g></svg>',
+
+p1:'<svg viewBox="0 0 400 300" role="img" aria-label="勉強会の会場の絵">'
+ +'<rect width="400" height="300" rx="18" fill="#f3e8d2"/><rect y="222" width="400" height="78" fill="#e2cfa8"/>'
+ +'<rect x="105" y="34" width="190" height="104" rx="10" fill="#fffdf6" stroke="#d8c69c" stroke-width="4"/>'
+ +'<path d="M125 108 Q165 72 205 96 T278 82" stroke="#7fc4d8" stroke-width="9" fill="none" stroke-linecap="round"/>'
+ +tree(255,92,.62,"#4e9a6a")+'<circle cx="140" cy="58" r="11" fill="#f6c453"/>'
+ +'<path d="M122 124 h66 M122 124" stroke="#b9c6cf" stroke-width="6" stroke-linecap="round"/><path d="M200 124 h72" stroke="#b9c6cf" stroke-width="6" stroke-linecap="round"/>'
+ +person(200,176,1.05,"#3d8aa8","#f6cfae","#4a3628")
+ +person(66,214,.95,"#f0856b","#f2c29b","#2e2a26")+person(140,222,.9,"#5cb377","#f6cfae","#6b4a2f")
+ +person(262,222,.9,"#7a8fc7","#eebd97","#333")+person(334,214,.95,"#e8b84b","#f6cfae","#57402c")
+ +'<rect x="30" y="248" width="340" height="14" rx="7" fill="#c9a876"/>'
+ +'<rect x="112" y="232" width="52" height="17" rx="3" fill="#fff" transform="rotate(-5 138 240)"/>'
+ +'<path d="M120 242 q10 -8 20 0 q10 7 18 -1" stroke="#7fc4d8" stroke-width="3" fill="none" stroke-linecap="round"/>'
+ +'<path d="M150 232 l7 -12" stroke="#f0856b" stroke-width="5" stroke-linecap="round"/></svg>',
+
+p2:'<svg viewBox="0 0 400 300" role="img" aria-label="南極のペンギンの絵">'+SKY
+ +cloud(70,44,.85)+cloud(320,60,.7,.75)
+ +'<path d="M0 205 Q120 168 240 196 T400 188 V300 H0 Z" fill="#ffffff"/>'
+ +'<path d="M0 248 Q150 222 400 240 V300 H0 Z" fill="#e3f2f8"/>'
+ +'<path d="M282 196 l26 -66 l30 66 z" fill="#bfe0ee"/><path d="M308 130 l30 66 h-26 z" fill="#9fd0e6"/>'
+ +'<g transform="translate(150,196)"><ellipse cx="0" cy="0" rx="34" ry="44" fill="#33414f"/><ellipse cx="0" cy="10" rx="21" ry="29" fill="#fff"/>'
+ +'<circle cx="-10" cy="-28" r="4" fill="#fff"/><circle cx="10" cy="-28" r="4" fill="#fff"/>'
+ +'<circle cx="-10" cy="-28" r="1.9" fill="#2c3a4a"/><circle cx="10" cy="-28" r="1.9" fill="#2c3a4a"/>'
+ +'<path d="M-7 -19 l7 7 l7 -7 z" fill="#f6a83c"/>'
+ +'<ellipse cx="-36" cy="4" rx="9" ry="24" fill="#33414f" transform="rotate(18 -36 4)"/>'
+ +'<ellipse cx="36" cy="-8" rx="9" ry="24" fill="#33414f" transform="rotate(-52 36 -8)"/>'
+ +'<ellipse cx="-15" cy="45" rx="13" ry="6" fill="#f6a83c"/><ellipse cx="15" cy="45" rx="13" ry="6" fill="#f6a83c"/></g>'
+ +'<g transform="translate(228,224) scale(.55)"><ellipse cx="0" cy="0" rx="34" ry="44" fill="#46586a"/><ellipse cx="0" cy="10" rx="21" ry="29" fill="#fff"/>'
+ +'<circle cx="-10" cy="-28" r="4" fill="#fff"/><circle cx="10" cy="-28" r="4" fill="#fff"/><path d="M-7 -19 l7 7 l7 -7 z" fill="#f6a83c"/>'
+ +'<ellipse cx="-15" cy="45" rx="13" ry="6" fill="#f6a83c"/><ellipse cx="15" cy="45" rx="13" ry="6" fill="#f6a83c"/></g>'
+ +'<g fill="#fff"><circle cx="60" cy="120" r="4"/><circle cx="110" cy="90" r="3"/><circle cx="330" cy="120" r="4"/><circle cx="270" cy="80" r="3"/><circle cx="40" cy="170" r="3"/></g></svg>',
+
+p3:'<svg viewBox="0 0 400 300" role="img" aria-label="質問と答えの吹き出しの絵">'+SKY2
+ +'<circle cx="200" cy="150" r="112" fill="#fff3d9"/>'
+ +bubble(38,52,118,"どうして？","#ffffff")+bubble(238,52,124,"それはね…","#d9f0e2")
+ +person(104,196,1.25,"#f0856b","#f6cfae","#4a3628")
+ +person(298,196,1.25,"#3d8aa8","#f2c29b","#2e2a26")
+ +'<path d="M140 150 q60 -34 120 0" stroke="#f6c453" stroke-width="6" fill="none" stroke-linecap="round" stroke-dasharray="1 14"/>'
+ +'<g fill="#f6c453"><path d="M200 96 l5 12 l13 2 l-9 9 l2 13 l-11 -6 l-11 6 l2 -13 l-9 -9 l13 -2 z"/></g>'
+ +'<path d="M0 272 Q200 248 400 272 V300 H0 Z" fill="#a8d8b4"/></svg>',
+
+p4:'<svg viewBox="0 0 400 300" role="img" aria-label="ことばカードの絵">'+SKY
+ +cloud(66,46,.8)+cloud(338,40,.65,.7)
+ +'<g transform="rotate(-6 130 150)"><rect x="48" y="84" width="164" height="118" rx="14" fill="#fffdf6" stroke="#e8dcc0" stroke-width="3"/>'
+ +'<text x="130" y="108" text-anchor="middle" font-size="12" font-weight="700" letter-spacing="3" fill="#6b7a89" font-family="Zen Maru Gothic,sans-serif">しぜんきょうせい</text>'
+ +'<text x="130" y="132" text-anchor="middle" font-size="25" font-weight="900" fill="#2c3a4a" font-family="Zen Maru Gothic,sans-serif">自然共生</text>'
+ +'<text x="130" y="166" text-anchor="middle" font-size="25" font-weight="900" fill="#35704c" font-family="Zen Maru Gothic,sans-serif">サイト</text></g>'
+ +'<g transform="rotate(7 292 168)"><rect x="228" y="118" width="128" height="96" rx="14" fill="#fff3d9" stroke="#e8dcc0" stroke-width="3"/>'
+ +'<text x="292" y="162" text-anchor="middle" font-size="30" font-weight="900" fill="#f0856b" font-family="Zen Maru Gothic,sans-serif">？</text>'
+ +'<path d="M252 188 h80" stroke="#d8c69c" stroke-width="6" stroke-linecap="round"/></g>'
+ +'<g transform="rotate(-3 210 248)"><rect x="140" y="222" width="140" height="52" rx="12" fill="#d9f0e2"/>'
+ +'<text x="210" y="257" text-anchor="middle" font-size="19" font-weight="900" fill="#2c3a4a" font-family="Zen Maru Gothic,sans-serif">ことばカード</text></g>'
+ +'<circle cx="66" cy="238" r="17" fill="#f6c453"/><text x="66" y="246" text-anchor="middle" font-size="19" font-weight="900" fill="#fff" font-family="Zen Maru Gothic,sans-serif">あ</text>'
+ +'<circle cx="344" cy="252" r="15" fill="#7fc4d8"/><text x="344" y="259" text-anchor="middle" font-size="17" font-weight="900" fill="#fff" font-family="Zen Maru Gothic,sans-serif">か</text></svg>',
+
+p5:'<svg viewBox="0 0 400 300" role="img" aria-label="絵のメモ帳の絵">'+SKY2
+ +'<g transform="rotate(-3 200 155)"><rect x="92" y="42" width="216" height="232" rx="12" fill="#fffdf6" stroke="#e8dcc0" stroke-width="3"/>'
+ +'<g fill="#d8c69c"><circle cx="112" cy="66" r="5"/><circle cx="112" cy="104" r="5"/><circle cx="112" cy="142" r="5"/><circle cx="112" cy="180" r="5"/><circle cx="112" cy="218" r="5"/><circle cx="112" cy="252" r="5"/></g>'
+ +'<path d="M140 196 Q180 150 168 116 Q160 92 196 76" stroke="#7fc4d8" stroke-width="13" fill="none" stroke-linecap="round"/>'
+ +'<path d="M132 210 Q200 188 282 204" stroke="#8fd0a0" stroke-width="12" fill="none" stroke-linecap="round"/>'
+ +'<path d="M252 74 l6 15 l16 2 l-12 11 l3 16 l-13 -8 l-13 8 l3 -16 l-12 -11 l16 -2 z" fill="#f6c453"/>'
+ +'<circle cx="262" cy="150" r="15" fill="#f0856b" opacity=".85"/>'
+ +'<path d="M140 240 h88 M140 258 h60" stroke="#c3cfd8" stroke-width="6" stroke-linecap="round"/></g>'
+ +'<g transform="rotate(38 322 226)"><rect x="312" y="168" width="17" height="92" rx="4" fill="#f6c453"/>'
+ +'<path d="M312 260 l8.5 24 l8.5 -24 z" fill="#f6cfae"/><path d="M317 276 l3.5 8 l3.5 -8 z" fill="#2c3a4a"/>'
+ +'<rect x="312" y="168" width="17" height="14" fill="#f0856b"/></g></svg>',
+
+p6:'<svg viewBox="0 0 400 300" role="img" aria-label="お芋掘りと芽の絵">'+SKY
+ +'<circle cx="56" cy="50" r="26" fill="#f6c453"/>'+cloud(300,48,.85)
+ +'<path d="M0 196 Q200 168 400 196 V300 H0 Z" fill="#a9744f"/>'
+ +'<path d="M0 196 Q200 168 400 196 L400 216 Q200 190 0 216 Z" fill="#8fd0a0"/>'
+ +'<g stroke="#4e9a6a" stroke-width="6" fill="none" stroke-linecap="round">'
+ +'<path d="M96 196 q-4 -26 -22 -36"/><path d="M96 196 q2 -30 18 -42"/><path d="M96 196 q-16 -18 -34 -18"/></g>'
+ +'<g fill="#5cb377"><ellipse cx="70" cy="156" rx="17" ry="10" transform="rotate(-32 70 156)"/>'
+ +'<ellipse cx="118" cy="150" rx="17" ry="10" transform="rotate(28 118 150)"/><ellipse cx="58" cy="178" rx="15" ry="9" transform="rotate(-8 58 178)"/></g>'
+ +'<g transform="translate(196,232) rotate(24)"><ellipse cx="0" cy="0" rx="42" ry="24" fill="#b5658f"/><path d="M-26 -12 q8 6 2 14 M2 -18 q8 8 2 18 M28 -10 q6 6 0 13" stroke="#96507a" stroke-width="4" fill="none" stroke-linecap="round"/></g>'
+ +'<g transform="translate(298,252) rotate(-16) scale(.78)"><ellipse cx="0" cy="0" rx="42" ry="24" fill="#c97ba3"/><path d="M-20 -12 q8 6 2 14 M10 -16 q8 8 2 16" stroke="#a55f88" stroke-width="4" fill="none" stroke-linecap="round"/></g>'
+ +'<g transform="translate(330,168)"><path d="M0 26 V-6" stroke="#4e9a6a" stroke-width="6" stroke-linecap="round"/>'
+ +'<path d="M0 -6 q-26 -4 -30 -28 q24 0 30 28z" fill="#5cb377"/><path d="M0 -6 q26 -4 30 -28 q-24 0 -30 28z" fill="#8fd0a0"/></g>'
+ +'<g fill="#8a5a3c"><circle cx="120" cy="262" r="5"/><circle cx="258" cy="278" r="4"/><circle cx="352" cy="272" r="5"/></g></svg>',
+
+p7:'<svg viewBox="0 0 400 300" role="img" aria-label="公園で生き物と人が一緒にいる絵">'+SKY
+ +cloud(78,44,.85)+cloud(322,56,.7,.75)
+ +'<path d="M0 202 Q200 176 400 202 V300 H0 Z" fill="#8fd0a0"/>'
+ +'<path d="M150 300 Q190 250 178 214" stroke="#f0dfba" stroke-width="34" fill="none" stroke-linecap="round"/>'
+ +tree(58,196,1.15,"#4e9a6a")+tree(348,192,1.0,"#3d8a5c")
+ +'<ellipse cx="268" cy="252" rx="58" ry="20" fill="#a8dcef"/><ellipse cx="268" cy="248" rx="42" ry="13" fill="#cdeef7"/>'
+ +'<g transform="translate(268,240)"><ellipse cx="0" cy="0" rx="15" ry="10" fill="#fff"/><circle cx="13" cy="-8" r="7" fill="#fff"/>'
+ +'<path d="M19 -8 l9 3 l-9 4 z" fill="#f6a83c"/><circle cx="15" cy="-9" r="1.6" fill="#2c3a4a"/></g>'
+ +person(120,224,.85,"#f0856b","#f6cfae","#4a3628")+person(168,230,.62,"#f6c453","#f2c29b","#2e2a26")
+ +'<g><ellipse cx="316" cy="150" rx="13" ry="8" fill="#f6a8c1" transform="rotate(-24 316 150)"/>'
+ +'<ellipse cx="338" cy="150" rx="13" ry="8" fill="#f6a8c1" transform="rotate(24 338 150)"/>'
+ +'<rect x="324" y="140" width="6" height="22" rx="3" fill="#2c3a4a"/></g>'
+ +'<g fill="#f0856b"><circle cx="96" cy="262" r="5"/><circle cx="216" cy="276" r="4.5"/><circle cx="356" cy="268" r="5"/></g>'
+ +'<g fill="#fff"><circle cx="76" cy="278" r="4"/><circle cx="330" cy="284" r="4"/></g></svg>',
+
+p8:'<svg viewBox="0 0 400 300" role="img" aria-label="みんなで考えている絵">'+SKY2
+ +'<circle cx="200" cy="128" r="86" fill="#fff3d9"/>'
+ +'<g transform="translate(200,118)"><circle cx="0" cy="-16" r="34" fill="#ffe9a8" stroke="#f6c453" stroke-width="5"/>'
+ +'<path d="M-12 22 h24 M-10 33 h20" stroke="#c99a3c" stroke-width="7" stroke-linecap="round"/>'
+ +'<path d="M-6 -34 q6 -12 16 -6 q10 6 3 15 q-5 6 -5 12" stroke="#f0a83c" stroke-width="6" fill="none" stroke-linecap="round"/>'
+ +'<circle cx="0" cy="2" r="3.5" fill="#f0a83c"/></g>'
+ +person(74,216,1.1,"#7a8fc7","#f6cfae","#57402c")+person(152,232,1.0,"#f0856b","#f2c29b","#2e2a26")
+ +person(252,232,1.0,"#5cb377","#eebd97","#333")+person(330,216,1.1,"#e8b84b","#f6cfae","#4a3628")
+ +bubble(22,60,64,"？","#ffffff")+bubble(314,60,64,"？","#ffffff")
+ +'<path d="M0 282 Q200 264 400 282 V300 H0 Z" fill="#a8d8b4"/></svg>',
+
+p9:'<svg viewBox="0 0 400 300" role="img" aria-label="帰り道とエコバッグの絵">'
+ +'<rect width="400" height="300" rx="18" fill="#fde3c8"/>'
+ +'<circle cx="330" cy="64" r="30" fill="#f59a5c"/><circle cx="330" cy="64" r="46" fill="#f59a5c" opacity=".22"/>'
+ +cloud(84,54,.85,.8)
+ +'<path d="M0 208 Q200 182 400 208 V300 H0 Z" fill="#7fb98d"/>'
+ +'<path d="M118 300 Q176 246 158 212" stroke="#f0dfba" stroke-width="40" fill="none" stroke-linecap="round"/>'
+ +'<path d="M268 300 Q300 252 292 216 Q286 196 316 188" stroke="#7fc4d8" stroke-width="24" fill="none" stroke-linecap="round"/>'
+ +tree(48,204,.95,"#4e9a6a")+tree(368,200,.8,"#3d8a5c")
+ +'<g transform="translate(196,196)"><path d="M-34 -18 h68 l8 84 a10 10 0 0 1 -10 11 h-64 a10 10 0 0 1 -10 -11 z" fill="#fdf6e9" stroke="#d8c69c" stroke-width="3"/>'
+ +'<path d="M-18 -18 a18 20 0 0 1 36 0" stroke="#c9a876" stroke-width="7" fill="none"/>'
+ +'<g transform="translate(0,26)"><path d="M0 22 V-4" stroke="#4e9a6a" stroke-width="6" stroke-linecap="round"/>'
+ +'<path d="M0 -4 q-24 -4 -28 -26 q22 0 28 26z" fill="#5cb377"/><path d="M0 -4 q24 -4 28 -26 q-22 0 -28 26z" fill="#8fd0a0"/></g></g>'
+ +person(104,232,.8,"#f0856b","#f6cfae","#4a3628")+'</svg>',
+
+p10:'<svg viewBox="0 0 400 300" role="img" aria-label="話が広がっていく絵">'+SKY
+ +cloud(66,42,.75)+cloud(336,44,.8)
+ +'<path d="M0 232 Q200 208 400 232 V300 H0 Z" fill="#8fd0a0"/>'
+ +'<g transform="translate(200,196)"><path d="M0 44 Q-52 24 -104 38 V-34 Q-52 -48 0 -28 Q52 -48 104 -34 V38 Q52 24 0 44z" fill="#fffdf6" stroke="#e8dcc0" stroke-width="3"/>'
+ +'<path d="M0 -28 V44" stroke="#e8dcc0" stroke-width="3"/>'
+ +'<path d="M-84 -14 q34 -10 66 2 M-84 4 q34 -10 66 2 M-84 22 q34 -10 66 2" stroke="#b9c6cf" stroke-width="5" fill="none" stroke-linecap="round"/>'
+ +'<path d="M18 -12 q34 -12 66 -2 M18 6 q34 -12 66 -2" stroke="#b9c6cf" stroke-width="5" fill="none" stroke-linecap="round"/>'
+ +'<g transform="translate(52,26) scale(.8)"><path d="M0 14 V-4" stroke="#4e9a6a" stroke-width="6" stroke-linecap="round"/>'
+ +'<path d="M0 -4 q-22 -4 -26 -24 q20 0 26 24z" fill="#5cb377"/><path d="M0 -4 q22 -4 26 -24 q-20 0 -26 24z" fill="#8fd0a0"/></g></g>'
+ +bubble(30,66,104,"ねえねえ","#ffffff")+bubble(272,60,104,"ほんと？","#d9f0e2")
+ +bubble(146,20,108,"すごいね","#fff3d9")
+ +person(64,238,.78,"#f0856b","#f6cfae","#4a3628")+person(338,238,.78,"#3d8aa8","#f2c29b","#2e2a26")+'</svg>',
+
+ending:
+ '<svg viewBox="0 0 400 300" role="img" aria-label="星空と道の絵">'
+ +'<rect width="400" height="300" rx="18" fill="#2c4460"/>'
+ +'<path d="M318 44 a34 34 0 1 0 22 58 a27 27 0 1 1 -22 -58z" fill="#f6e3a8"/>'
+ +'<g fill="#fff"><circle cx="52" cy="52" r="3.5"/><circle cx="120" cy="34" r="2.6"/><circle cx="196" cy="62" r="3.2"/>'
+ +'<circle cx="262" cy="36" r="2.4"/><circle cx="86" cy="108" r="2.6"/><circle cx="356" cy="140" r="3"/>'
+ +'<circle cx="160" cy="118" r="2.2"/><circle cx="40" cy="160" r="2.4"/></g>'
+ +'<g fill="#f6c453"><path d="M226 96 l4 10 l11 1.5 l-8 7.5 l2 11 l-9 -5.5 l-9 5.5 l2 -11 l-8 -7.5 l11 -1.5z"/>'
+ +'<path d="M96 150 l3 8 l8.5 1 l-6 6 l1.5 8.5 l-7 -4 l-7 4 l1.5 -8.5 l-6 -6 l8.5 -1z"/></g>'
+ +'<path d="M0 224 Q130 188 250 214 T400 206 V300 H0 Z" fill="#3d6b52"/>'
+ +'<path d="M168 300 Q196 252 186 224 Q180 206 206 196" stroke="#f0dfba" stroke-width="26" fill="none" stroke-linecap="round" opacity=".9"/>'
+ +tree(56,222,.95,"#2f5c44")+tree(344,226,.85,"#2f5c44")
+ +'<text x="128" y="128" font-size="34" font-weight="900" fill="#a8dcef" font-family="Zen Maru Gothic,sans-serif">？</text>'
+ +'<text x="282" y="168" font-size="26" font-weight="900" fill="#f6a8c1" font-family="Zen Maru Gothic,sans-serif">？</text></svg>'
+};
+
+/* ---------- pages ---------- */
+var PAGES = [
+ {type:"cover", art:ART.cover, kicker:"第1{章|しょう}", title:"{大人|おとな}の{勉強会|べんきょうかい}に<br>{行|い}ってきた",
+  body:"{気|き}になっちゃった、{知|し}りたくなる。<br>そこから{始|はじ}まる、{環境|かんきょう}ラボの{絵本|えほん}です。"},
+ {art:ART.p1, kicker:"テーマ 1", title:"{大人|おとな}の{勉強会|べんきょうかい}って、{何|なに}してるの？",
+  body:"お{母|かあ}さんと{大人|おとな}の{勉強会|べんきょうかい}に{行|い}ったよ。{大人|おとな}たちは、{川|かわ}や{生|い}き{物|もの}の{話|はなし}を{真剣|しんけん}に{聞|き}いてた。{制服|せいふく}を{着|き}たお{兄|にい}ちゃんやお{姉|ねえ}ちゃんたちもいた。{私|わたし}も{絵|え}を{描|か}きながら{聞|き}いたよ。",
+  deep:"{専門家|せんもんか}・{行政|ぎょうせい}・市民が同じ場で学ぶ公開勉強会。学生の質問が、{制度|せいど}を動かす入口になることもある。社会って、こうやって動くのかもしれない。"},
+ {art:ART.p2, kicker:"テーマ 2", title:"{環境省|かんきょうしょう}の{人|ひと}のお{話|はなし}を{聞|き}いてきたよ",
+  body:"{環境省|かんきょうしょう}の{人|ひと}のお{話|はなし}を{聞|き}いたよ。{自然|しぜん}を{守|まも}るお{仕事|しごと}の{人|ひと}。{難|むずか}しい{言葉|ことば}もあったけど、{南極|なんきょく}でペンギンさんと{出会|であ}ったみたい。お{仕事|しごと}って、いろいろあるね。",
+  deep:"環境省は国の{行政機関|ぎょうせいきかん}。{自然共生|しぜんきょうせい}サイトは国際目標30by30と連動する{環境政策|かんきょうせいさく}の一つ。近所の{花壇|かだん}と、世界の約束はどうつながるんだろう。"},
+ {art:ART.p3, kicker:"テーマ 3", title:"{質問|しつもん}したら、{答|こた}えが{返|かえ}ってきた",
+  body:"お{母|かあ}さんが{質問|しつもん}したら、{答|こた}えが{返|かえ}ってきたよ。{分|わ}からないことを{聞|き}くのは、{恥|は}ずかしくないんだね。{私|わたし}は{恥|は}ずかしくて{何|なに}も{聞|き}けなかったけど、{学校|がっこう}では{発表|はっぴょう}してるよ。",
+  deep:"質問して、答えが返ってくる。そのやり取りが{合意形成|ごういけいせい}の第一歩かもしれない。{疑問|ぎもん}を言葉にすることが、{探究|たんきゅう}の出発点になる。"},
+ {art:ART.p4, kicker:"テーマ 4", title:"{分|わ}からないことは、{聞|き}いていいんだ",
+  body:"{分|わ}からない{言葉|ことば}があったら、{聞|き}いていいんだって。ことばカードに{集|あつ}めていくよ。{今日|きょう}の{言葉|ことば}は「{自然共生|しぜんきょうせい}サイト」。",
+  deep:"{専門用語|せんもんようご}は、{日常語|にちじょうご}とペアで覚えると{定着|ていちゃく}しやすい。言葉を集める作業自体が、国語の{語彙|ごい}学習になるかもしれない。"},
+ {art:ART.p5, kicker:"テーマ 5", title:"メモの{取|と}り{方|かた}、{私|わたし}は{絵|え}も{描|か}く",
+  body:"メモは{字|じ}だけじゃなく、{絵|え}も{描|か}いたよ。{川|かわ}の{絵|え}、{星|ほし}の{絵|え}。あとで{見|み}たら、その{日|ひ}を{思|おも}い{出|だ}すよ。",
+  deep:"記録の方法は人それぞれ。図や絵で残すことは、理科の{観察記録|かんさつきろく}や国語の{表現|ひょうげん}とつながっている。"},
+ {art:ART.p6, kicker:"テーマ 6", title:"{難|むずか}しい{言葉|ことば}「ネイチャーポジティブ」って{何|なに}？",
+  body:"「ネイチャーポジティブ」って、{難|むずか}しい{言葉|ことば}。{自然|しぜん}を、よくしていくことだって。{幼稚園|ようちえん}で、みんなでお{芋掘|いもほ}りをしたことを{思|おも}い{出|だ}したよ。",
+  deep:"ネイチャーポジティブは、{生物多様性|せいぶつたようせい}の{損失|そんしつ}を止めて{回復|かいふく}させる考え方。世界の目標とすぐそこの{街路花壇|がいろかだん}が、一本につながっているのかもしれない。"},
+ {art:ART.p7, kicker:"テーマ 7", title:"「{自然共生|しぜんきょうせい}サイト」って、どんな{場所|ばしょ}？",
+  body:"「{自然共生|しぜんきょうせい}サイト」は、{生|い}き{物|もの}と{人|ひと}が{一緒|いっしょ}に{暮|く}らす{場所|ばしょ}のことだって。{近|ちか}くの{公園|こうえん}も、そんな{場所|ばしょ}かな？どんな{場所|ばしょ}なんだろう。",
+  deep:"自然共生サイトは、{保全|ほぜん}が主目的でなくても{生物多様性|せいぶつたようせい}に資する管理を評価する制度。{付随的保全|ふずいてきほぜん}という考え方が鍵になる。"},
+ {art:ART.p8, kicker:"テーマ 8", title:"{大人|おとな}も、まだまだ{勉強中|べんきょうちゅう}",
+  body:"{大人|おとな}も、まだまだ{勉強中|べんきょうちゅう}なんだって。{分|わ}からないことがあっても、みんなで{考|かんが}えてた。{私|わたし}も{一緒|いっしょ}に{考|かんが}えたいな。",
+  deep:"学びは{生涯|しょうがい}続く。大学の{研究室|けんきゅうしつ}や専門家でも課題に向き合う姿は、{探究学習|たんきゅうがくしゅう}のモデルになるかもしれない。"},
+ {art:ART.p9, kicker:"テーマ 9", title:"{帰|かえ}り{道|みち}のエコバッグ",
+  body:"{帰|かえ}り{道|みち}のエコバッグ。これも{環境|かんきょう}とつながってるのかな。{川|かわ}も{見|み}たくなったよ。",
+  deep:"聞いた話を自分の目で確かめたくなる。その気持ちが{観察|かんさつ}の始まりで、{地域|ちいき}への{愛着|あいちゃく}にもつながっていく。"},
+ {art:ART.p10, kicker:"テーマ 10", title:"{聞|き}いた{話|はなし}は、{誰|だれ}かに{話|はな}すと{自分|じぶん}のものになる",
+  body:"{聞|き}いた{話|はなし}を{誰|だれ}かに{話|はな}すと、{自分|じぶん}のものになるんだって。だから、この{絵本|えほん}を{作|つく}ってるよ。あなたも{話|はな}してみて。",
+  deep:"アウトプットで学びが{定着|ていちゃく}する。{発信|はっしん}は国語の{表現活動|ひょうげんかつどう}であり、地域への{提言|ていげん}にもつながるかもしれない。"},
+ {type:"ending", art:ART.ending, kicker:"第1{章|しょう}のおわり", title:"{気|き}になっちゃったこと、あった？",
+  body:"{分|わ}からない{言葉|ことば}、{見|み}てみたい{場所|ばしょ}、{聞|き}いてみたいこと。<br>{気|き}になっちゃった{気持|きも}ちが、{次|つぎ}のページへの{入口|いりぐち}です。"}
+];
+
+var CHAPTERS = [
+ {no:"第1章", name:"大人の勉強会に行ってきた", status:"いま読んでいる", current:true},
+ {no:"第2章", name:"びっくりした話", status:"準備中"},
+ {no:"第3章", name:"", status:"準備中"},
+ {no:"第4章", name:"", status:"準備中"},
+ {no:"第5章", name:"", status:"準備中"},
+ {no:"第6章", name:"", status:"準備中"},
+ {no:"第7章", name:"", status:"準備中"},
+ {no:"第8章", name:"", status:"準備中"},
+ {no:"第9章", name:"", status:"準備中"},
+ {no:"第10章", name:"", status:"準備中"}
+];
+
+var idx = 0;
+var book = document.getElementById("book");
+var prevBtn = document.getElementById("prevBtn");
+var nextBtn = document.getElementById("nextBtn");
+var pageNum = document.getElementById("pageNum");
+var dotsEl = document.getElementById("dots");
+
+PAGES.forEach(function(_, i){
+  var b = document.createElement("button");
+  b.type = "button";
+  b.setAttribute("aria-label", (i+1) + "ページ目へ");
+  b.innerHTML = "<i></i>";
+  b.addEventListener("click", function(){ go(i); });
+  dotsEl.appendChild(b);
+});
+
+function furigana(t){
+  return t.replace(/\{([^|{}]+)\|([^|{}]+)\}/g, "<ruby>$1<rt>$2</rt></ruby>");
+}
+function render(dir){
+  var p = PAGES[idx];
+  var html = '<article class="page ' + (p.type || "") + (dir ? " turn-" + dir : "") + '">'
+    + '<div class="art">' + p.art + '</div>'
+    + '<div class="textblock">'
+    + '<p class="kicker">' + furigana(p.kicker) + '</p>'
+    + '<h1 class="page-title">' + furigana(p.title) + '</h1>'
+    + '<p class="body-text">' + furigana(p.body) + '</p>';
+  if (p.type === "cover") html += '<span class="tap-hint">タップして めくってね →</span>';
+  if (p.deep) html += '<div class="deep" id="deepBox">'
+    + '<button type="button" class="deep-btn" id="deepBtn" aria-expanded="false" aria-controls="deepPanel">'
+    + '<span>' + furigana("もっと{知|し}りたい{人|ひと}へ")
+    + '<span class="hint" id="deepHint">タップでひらく</span></span>'
+    + '<span class="plus" aria-hidden="true">＋</span></button>'
+    + '<div class="deep-panel" id="deepPanel" aria-hidden="true"><div><p>' + furigana(p.deep) + '</p></div></div></div>';
+  if (p.type === "ending") html += '<div class="next-ch"><div class="lbl">' + furigana("つぎの{章|しょう}") + '</div>'
+    + '<div class="ttl">' + furigana("第2{章|しょう}「びっくりした{話|はなし}」") + '</div>'
+    + '<div class="soon">' + furigana("{準備中|じゅんびちゅう}") + ' — おたのしみに</div></div>';
+  html += '</div></article>';
+  book.innerHTML = html;
+  var deepBtn = document.getElementById("deepBtn");
+  if (deepBtn) deepBtn.addEventListener("click", function(){
+    var box = document.getElementById("deepBox");
+    var panel = document.getElementById("deepPanel");
+    var hint = document.getElementById("deepHint");
+    var open = box.classList.toggle("open");
+    deepBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    panel.setAttribute("aria-hidden", open ? "false" : "true");
+    hint.textContent = open ? "タップでとじる" : "タップでひらく";
+  });
+  pageNum.textContent = (idx + 1) + " / " + PAGES.length + " ページ";
+  prevBtn.disabled = idx === 0;
+  nextBtn.disabled = idx === PAGES.length - 1;
+  nextBtn.innerHTML = idx === PAGES.length - 1 ? "おわり" : "つぎへ →";
+  Array.prototype.forEach.call(dotsEl.children, function(d, i){
+    d.classList.toggle("on", i === idx);
+  });
+}
+function go(n){
+  n = Math.max(0, Math.min(PAGES.length - 1, n));
+  if (n === idx) return;
+  var dir = n > idx ? "next" : "prev";
+  idx = n;
+  render(dir);
+}
+prevBtn.addEventListener("click", function(){ go(idx - 1); });
+nextBtn.addEventListener("click", function(){ go(idx + 1); });
+document.addEventListener("keydown", function(e){
+  if (e.key === "ArrowRight") go(idx + 1);
+  if (e.key === "ArrowLeft") go(idx - 1);
+  if (e.key === "Escape") closeSheet();
+});
+
+/* tap to turn: right side next, left edge prev */
+var downX = null, downY = null, downT = 0;
+book.addEventListener("pointerdown", function(e){ downX = e.clientX; downY = e.clientY; downT = Date.now(); });
+book.addEventListener("pointerup", function(e){
+  if (downX === null) return;
+  if (e.target.closest && e.target.closest("button")){ downX = null; return; }
+  var dx = e.clientX - downX, dy = e.clientY - downY;
+  var dt = Date.now() - downT;
+  downX = null;
+  if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4){
+    go(idx + (dx < 0 ? 1 : -1));           /* swipe */
+  } else if (dt < 400 && Math.abs(dx) < 12 && Math.abs(dy) < 12){
+    var r = book.getBoundingClientRect();
+    var rel = (e.clientX - r.left) / r.width;
+    go(idx + (rel < 0.28 ? -1 : 1));       /* tap */
+  }
+});
+
+/* chapter sheet */
+var sheetBack = document.getElementById("sheetBack");
+var chList = document.getElementById("chList");
+CHAPTERS.forEach(function(c){
+  var b = document.createElement("button");
+  b.type = "button";
+  b.className = "ch-row" + (c.current ? " current" : "");
+  b.disabled = !c.current;
+  b.innerHTML = '<span class="no">' + c.no + '</span><span class="name">' + (c.name || "（これから）")
+    + '</span><span class="st">' + c.status + '</span>';
+  if (c.current) b.addEventListener("click", function(){ closeSheet(); go(0); });
+  chList.appendChild(b);
+});
+function openSheet(){ sheetBack.classList.add("open"); }
+function closeSheet(){ sheetBack.classList.remove("open"); }
+document.getElementById("openChapters").addEventListener("click", openSheet);
+document.getElementById("closeChapters").addEventListener("click", closeSheet);
+sheetBack.addEventListener("click", function(e){ if (e.target === sheetBack) closeSheet(); });
+
+render(null);
+</script>
+</body>
+</html>
